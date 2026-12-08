@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const { url, key } = JSON.parse(await readFile('public/runtime-config.json', 'utf8'));
+const { url } = JSON.parse(await readFile('public/runtime-config.json', 'utf8'));
 const base = url + '/functions/v1/task-api/tasks';
 const workspaceOrigin = 'http://127.0.0.1:4200';
 
@@ -11,7 +11,6 @@ async function request(path, { method = 'GET', body, origin = workspaceOrigin } 
   const response = await fetch(base + path, {
     method,
     headers: {
-      apikey: key,
       Origin: origin,
       'Content-Type': 'application/json',
       'X-Time-Zone': 'Europe/Vienna',
@@ -24,7 +23,7 @@ async function request(path, { method = 'GET', body, origin = workspaceOrigin } 
 test('single-user task workflow and restricted database access', async () => {
   assert.equal((await request('')).status, 200);
   assert.equal((await request('', { origin: 'https://other.example' })).status, 403);
-  const direct = await fetch(url + '/rest/v1/tasks?select=id', { headers: { apikey: key } });
+  const direct = await fetch(url + '/rest/v1/tasks?select=id');
   assert.ok([401, 403].includes(direct.status));
   const title = 'TAX ' + randomUUID();
   const add = body => request('', { method: 'POST', body });

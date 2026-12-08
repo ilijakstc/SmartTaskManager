@@ -98,7 +98,7 @@ async function measureLargeList(page) {
     for (let index = 0; index < 21; index++) {
       const start = performance.now();
       const response = await fetch(config.url + '/functions/v1/task-api/tasks', {
-        headers: { apikey: config.key, 'X-Time-Zone': 'UTC' },
+        headers: { 'X-Time-Zone': 'UTC' },
       });
       assert.equal(response.status, 200);
       assert.equal((await response.json()).items.length, 500);

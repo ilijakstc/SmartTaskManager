@@ -10,3 +10,5 @@ The instruction for this iteration was “just the mvp scope so no login and use
 | Refactor and test the core workflow. | The API applies edits only to supplied fields. The completion operation is idempotent and the browser cancels obsolete list requests. Automated checks exercise invalid dates, completion retries, editing, filtering, deletion and reload. |
 
 These are AI-assisted implementation and verification records. The group can explain the result by tracing one task from the Angular form through the Edge Function to PostgreSQL, then following the priority calculation on the next list read.
+
+The first live run exposed an obsolete setup dependency. With Supabase Auth disabled, the CLI omitted the publishable key from its status output. The browser only needs the loopback function URL, so setup and requests now use that URL directly.
