@@ -9,7 +9,7 @@ Smart Task Manager is a web application where users capture their tasks in the b
 Use Node.js 24 LTS and a running Docker-compatible daemon. From the repository root:
 
 ```sh
-git switch mvp/prototype
+git clone
 npm ci
 npm run backend:start
 npm start
