@@ -54,6 +54,9 @@
                       <option value="">Use suggestion</option>
                       @for (level of priorities; track level) { <option [value]="level">{{ level | titlecase }} priority</option> }
                     </select>
+                    @if (task.status === 'OPEN') {
+                      <button z-button type="button" zType="outline" (click)="complete(task)" [disabled]="busy()">Mark done</button>
+                    }
                   </div>
                 </li>
               }

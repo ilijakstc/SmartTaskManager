@@ -30,7 +30,7 @@ Deno.serve(async request => {
       const tasks: TaskRow[] = [];
       const pageSize = 500;
       for (let offset = 0; ; offset += pageSize) {
-        const { data, error } = await client.from('tasks').select('*').order('id')
+        const { data, error } = await client.from('tasks').select('*').is('completed_at', null).order('id')
           .range(offset, offset + pageSize - 1);
         if (error) throw error;
         tasks.push(...data);
@@ -44,6 +44,23 @@ Deno.serve(async request => {
       if (error) throw error;
       if (!data) throw new HttpError(404, 'NOT_FOUND', 'Task not found.');
       return json(taskView(data, today));
+    }
+    const completionMatch = path.match(/^\/tasks\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/(complete|reopen)$/i);
+    if (request.method === 'POST' && completionMatch) {
+      const [, id, action] = completionMatch;
+      const isComplete = action === 'complete';
+      // Predicate keeps retried completions from replacing the original timestamp.
+      const update = client.from('tasks').update({ completed_at: isComplete ? new Date().toISOString() : null })
+        .eq('id', id);
+      const conditional = isComplete ? update.is('completed_at', null) : update.not('completed_at', 'is', null);
+      const { data, error } = await conditional.select().maybeSingle();
+      if (error) throw error;
+      if (data) return json(taskView(data, today));
+
+      const existing = await client.from('tasks').select().eq('id', id).maybeSingle();
+      if (existing.error) throw existing.error;
+      if (!existing.data) throw new HttpError(404, 'NOT_FOUND', 'Task not found.');
+      return json(taskView(existing.data, today));
     }
     if (request.method === 'PATCH' && taskMatch) {
       const body = await readObject(request);

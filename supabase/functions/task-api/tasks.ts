@@ -8,6 +8,7 @@ export interface TaskRow {
   due_date: string | null;
   importance: Level;
   manual_priority: Level | null;
+  completed_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -34,6 +35,8 @@ export function taskView(row: TaskRow, today: string) {
     importance: row.importance,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    completedAt: row.completed_at,
+    status: row.completed_at ? 'DONE' as const : 'OPEN' as const,
     ...suggestion,
     manualPriority: row.manual_priority,
     effectivePriority: row.manual_priority ?? suggestion.suggestedPriority,
