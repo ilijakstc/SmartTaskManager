@@ -12,3 +12,5 @@ The instruction for this iteration was “just the mvp scope so no login and use
 These are AI-assisted implementation and verification records. The group can explain the result by tracing one task from the Angular form through the Edge Function to PostgreSQL, then following the priority calculation on the next list read.
 
 The first live run exposed an obsolete setup dependency. With Supabase Auth disabled, the CLI omitted the publishable key from its status output. The browser only needs the loopback function URL, so setup and requests now use that URL directly.
+
+The initial 500-task browser run took 1.29 seconds. Review found each row created three full button components for plain text actions. The repeated actions now share the official Zard variant classes. The editor and dialog still use Zard button components, and the task list uses its badge component.

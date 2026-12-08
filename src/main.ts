@@ -2,7 +2,7 @@ import { DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { ZardButtonComponent } from './shared/button';
+import { buttonVariants, ZardButtonComponent } from './shared/button';
 import { ZardBadgeComponent } from './shared/badge';
 import { ApiError, PRIORITIES, TaskApi, type Filters, type Priority, type Task, type TaskInput } from './task-api';
 
@@ -15,6 +15,9 @@ const defaultFilters = (): Filters => ({ status: 'OPEN', priority: '', q: '' });
   templateUrl: './app.html',
 })
 class App implements OnInit, OnDestroy {
+  // The repeated text-only actions can share Zard's variant classes across all rows.
+  readonly rowButton = buttonVariants({ zType: 'outline' });
+  readonly rowDeleteButton = buttonVariants({ zType: 'destructive' });
   readonly priorities = PRIORITIES;
   readonly tasks = signal<Task[]>([]);
   readonly loading = signal(false);

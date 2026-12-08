@@ -75,10 +75,10 @@
                       @for (level of priorities; track level) { <option [value]="level">{{ level | titlecase }} priority</option> }
                     </select>
                     @if (task.status === 'OPEN') {
-                      <button z-button type="button" zType="outline" (click)="complete(task)" [disabled]="busy()">Mark done</button>
+                      <button type="button" [class]="rowButton" (click)="complete(task)" [disabled]="busy()">Mark done</button>
                     }
-                    <button z-button type="button" zType="outline" (click)="edit(task, taskTitle)" [disabled]="busy()">Edit</button>
-                    <button z-button type="button" zType="destructive" (click)="askDelete(task, deleteDialog)" [disabled]="busy()">Delete</button>
+                    <button type="button" [class]="rowButton" (click)="edit(task, taskTitle)" [disabled]="busy()">Edit</button>
+                    <button type="button" [class]="rowDeleteButton" (click)="askDelete(task, deleteDialog)" [disabled]="busy()">Delete</button>
                   </div>
                 </li>
               }
