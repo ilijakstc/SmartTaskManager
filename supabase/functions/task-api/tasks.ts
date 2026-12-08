@@ -35,3 +35,15 @@ export function taskView(row: TaskRow, today: string) {
     ...suggestPriority(row.importance, row.due_date, today),
   };
 }
+
+type TaskView = ReturnType<typeof taskView>;
+
+const PRIORITY_RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 };
+
+export function byPriority(a: TaskView, b: TaskView): number {
+  return PRIORITY_RANK[b.suggestedPriority] - PRIORITY_RANK[a.suggestedPriority]
+    || b.score - a.score
+    || (a.dueDate ?? '9999-12-32').localeCompare(b.dueDate ?? '9999-12-32')
+    || a.createdAt.localeCompare(b.createdAt)
+    || a.id.localeCompare(b.id);
+}

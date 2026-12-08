@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.90.1';
-import { localDate, taskView } from './tasks.ts';
+import { byPriority, localDate, taskView, type TaskRow } from './tasks.ts';
 import { HttpError, readObject, taskFields } from './input.ts';
 
 const allowedOrigin = Deno.env.get('APP_ORIGIN') ?? 'http://127.0.0.1:4200';
@@ -27,9 +27,23 @@ Deno.serve(async request => {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/(?:functions\/v1\/)?task-api(?=\/|$)/, '');
     if (request.method === 'GET' && path === '/tasks') {
-      const { data, error } = await client.from('tasks').select('*').order('created_at');
+      const tasks: TaskRow[] = [];
+      const pageSize = 500;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data, error } = await client.from('tasks').select('*').order('id')
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        tasks.push(...data);
+        if (data.length < pageSize) break;
+      }
+      return json({ items: tasks.map(row => taskView(row, today)).sort(byPriority) });
+    }
+    const taskMatch = path.match(/^\/tasks\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i);
+    if (request.method === 'GET' && taskMatch) {
+      const { data, error } = await client.from('tasks').select().eq('id', taskMatch[1]).maybeSingle();
       if (error) throw error;
-      return json({ items: data.map(row => taskView(row, today)) });
+      if (!data) throw new HttpError(404, 'NOT_FOUND', 'Task not found.');
+      return json(taskView(data, today));
     }
     if (request.method === 'POST' && path === '/tasks') {
       const fields = taskFields(await readObject(request));
