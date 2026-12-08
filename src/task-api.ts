@@ -36,17 +36,16 @@ export class ApiError extends Error {
 export class TaskApi {
   private constructor(
     private readonly url: string,
-    private readonly key: string,
   ) {}
 
   static async connect() {
     const response = await fetch('/runtime-config.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('Backend configuration is missing. Start the app using npm start.');
-    const { url, key } = await response.json();
-    if (typeof url !== 'string' || typeof key !== 'string' || !key) {
+    const { url } = await response.json();
+    if (typeof url !== 'string') {
       throw new Error('Backend configuration is invalid.');
     }
-    return new TaskApi(url, key);
+    return new TaskApi(url);
   }
 
   private async request<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
@@ -55,7 +54,6 @@ export class TaskApi {
       signal,
       body: body === undefined ? undefined : JSON.stringify(body),
       headers: {
-        apikey: this.key,
         'Content-Type': 'application/json',
         'X-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       },
