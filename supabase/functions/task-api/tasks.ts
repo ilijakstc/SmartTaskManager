@@ -1,4 +1,4 @@
-import { HttpError, type Level } from './input.ts';
+import { HttpError, isLevel, type Level } from './input.ts';
 import { suggestPriority } from './priority.ts';
 
 export interface TaskRow {
@@ -53,4 +53,28 @@ export function byPriority(a: TaskView, b: TaskView): number {
     || (a.dueDate ?? '9999-12-32').localeCompare(b.dueDate ?? '9999-12-32')
     || a.createdAt.localeCompare(b.createdAt)
     || a.id.localeCompare(b.id);
+}
+
+export function taskFilters(params: URLSearchParams) {
+  const status = params.get('status') ?? 'OPEN';
+  if (!['OPEN', 'DONE', 'ALL'].includes(status)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Choose open, done or all.', 'status');
+  }
+  const priority = params.get('priority');
+  if (priority && !isLevel(priority)) throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid priority.', 'priority');
+  return { status, priority, search: (params.get('q') ?? '').trim().toLowerCase() };
+}
+
+export function selectTasks(rows: TaskRow[], today: string, filters: ReturnType<typeof taskFilters>) {
+  const views = rows
+    .filter(row => row.title.toLowerCase().includes(filters.search))
+    .map(row => taskView(row, today))
+    .filter(task => !filters.priority || task.effectivePriority === filters.priority);
+  return views.sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'OPEN' ? -1 : 1;
+    if (a.completedAt && b.completedAt) {
+      return Date.parse(b.completedAt) - Date.parse(a.completedAt) || a.id.localeCompare(b.id);
+    }
+    return byPriority(a, b);
+  });
 }

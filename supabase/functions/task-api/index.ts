@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.90.1';
-import { byPriority, localDate, taskView, type TaskRow } from './tasks.ts';
+import { localDate, selectTasks, taskFilters, taskView, type TaskRow } from './tasks.ts';
 import { HttpError, patchFields, readObject, taskFields } from './input.ts';
 
 const allowedOrigin = Deno.env.get('APP_ORIGIN') ?? 'http://127.0.0.1:4200';
@@ -27,16 +27,22 @@ Deno.serve(async request => {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/(?:functions\/v1\/)?task-api(?=\/|$)/, '');
     if (request.method === 'GET' && path === '/tasks') {
+      const filters = taskFilters(url.searchParams);
       const tasks: TaskRow[] = [];
       const pageSize = 500;
-      for (let offset = 0; ; offset += pageSize) {
-        const { data, error } = await client.from('tasks').select('*').is('completed_at', null).order('id')
-          .range(offset, offset + pageSize - 1);
+      let cursor: string | undefined;
+      for (;;) {
+        let query = client.from('tasks').select('*').order('id').limit(pageSize);
+        if (filters.status === 'DONE') query = query.not('completed_at', 'is', null);
+        if (filters.status === 'OPEN') query = query.is('completed_at', null);
+        if (cursor) query = query.gt('id', cursor);
+        const { data, error } = await query;
         if (error) throw error;
         tasks.push(...data);
         if (data.length < pageSize) break;
+        cursor = data.at(-1)!.id;
       }
-      return json({ items: tasks.map(row => taskView(row, today)).sort(byPriority) });
+      return json({ items: selectTasks(tasks, today, filters) });
     }
     const taskMatch = path.match(/^\/tasks\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i);
     if (request.method === 'GET' && taskMatch) {

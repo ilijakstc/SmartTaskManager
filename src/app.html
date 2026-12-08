@@ -11,6 +11,26 @@
     <div class="workspace">
       <section class="task-list" aria-labelledby="tasks-heading">
         <h1 id="tasks-heading">Your tasks</h1>
+        <div class="panel filters" aria-label="Filter tasks">
+          <label class="search">Search titles
+            <input type="search" placeholder="Search tasks…" [ngModel]="filters.q" (ngModelChange)="searchChanged($event)">
+          </label>
+          <label><span id="status-label">Status</span>
+            <select aria-labelledby="status-label" [ngModel]="filters.status" (ngModelChange)="changeFilters({ status: $event })">
+              <option value="OPEN">Open</option><option value="DONE">Done</option><option value="ALL">All</option>
+            </select>
+          </label>
+          <label><span id="priority-label">Priority</span>
+            <select aria-labelledby="priority-label" [ngModel]="filters.priority" (ngModelChange)="changeFilters({ priority: $event })">
+              <option value="">All priorities</option>
+              @for (level of priorities; track level) { <option [value]="level">{{ level | titlecase }}</option> }
+            </select>
+          </label>
+          @if (filters.q || filters.priority || filters.status !== 'OPEN') {
+            <button z-button type="button" zType="outline" (click)="clearFilters()">Clear</button>
+          }
+        </div>
+
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
         @if (loadError()) {
           <p class="error" role="alert">{{ loadError() }} <button z-button type="button" zType="outline" (click)="refresh()">Retry</button></p>
