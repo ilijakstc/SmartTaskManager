@@ -1,0 +1,21 @@
+project_id = "smart-task-manager-mvp"
+
+[api]
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[auth]
+enabled = false
+enable_signup = false
+
+[functions.task-api]
+verify_jwt = false

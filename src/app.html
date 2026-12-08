@@ -1,0 +1,75 @@
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="wordmark" href="/" aria-label="Smart Task Manager home"><span aria-hidden="true">✓</span> Smart Task Manager</a>
+  </div>
+</header>
+
+<main class="shell">
+  @if (starting()) {
+    <p role="status">Connecting to the local workspace…</p>
+  } @else {
+    <div class="workspace">
+      <section class="task-list" aria-labelledby="tasks-heading">
+        <h1 id="tasks-heading">Your tasks</h1>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        @if (loadError()) {
+          <p class="error" role="alert">{{ loadError() }} <button z-button type="button" zType="outline" (click)="refresh()">Retry</button></p>
+        }
+        <div class="notification" aria-live="polite">
+          @if (notice()) { <span>{{ notice() }}</span> }
+          @if (undoTask()) { <button z-button type="button" zType="link" (click)="undo()" [disabled]="busy()">Undo completion</button> }
+        </div>
+
+        <div [attr.aria-busy]="loading()">
+          @if (loading() && !tasks().length) {
+            <p role="status">Loading tasks…</p>
+          } @else if (!tasks().length && !loadError()) {
+            <div class="panel empty">
+              <h2>{{ filters.q || filters.priority || filters.status !== 'OPEN' ? 'No matching tasks' : 'No open tasks' }}</h2>
+              <p>{{ filters.q || filters.priority || filters.status !== 'OPEN' ? 'Try changing your filters.' : 'Add a task to get a priority suggestion.' }}</p>
+            </div>
+          }
+          @if (tasks().length) {
+            <ul class="tasks">
+              @for (task of tasks(); track task.id) {
+                <li class="panel task">
+                  <div class="task-heading">
+                    <h2>{{ task.title }}</h2>
+                  </div>
+                  @if (task.description) { <p class="description">{{ task.description }}</p> }
+                  <div class="task-dates">
+                    @if (task.dueDate) { <span>Due <time [attr.datetime]="task.dueDate">{{ (task.dueDate + 'T00:00:00Z') | date:'MMM d, y':'UTC' }}</time></span> }
+                    @if (task.completedAt) { <span>Completed {{ task.completedAt | date:'MMM d, y' }}</span> }
+                  </div>
+                  <div class="actions">
+
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+
+      <aside class="panel editor" aria-labelledby="editor-heading">
+        <h2 id="editor-heading">{{ editId() ? 'Edit task' : 'New task' }}</h2>
+        <form (ngSubmit)="save()">
+          <label>Title <input #taskTitle name="title" required [(ngModel)]="draft.title" placeholder="What needs doing?"></label>
+          <label>Description <textarea name="description" rows="3" [(ngModel)]="draft.description"></textarea></label>
+          <label>Due date <input name="dueDate" type="date" min="0001-01-01" max="9999-12-31" [(ngModel)]="draft.dueDate"></label>
+          <label><span id="importance-label">Importance</span>
+            <select aria-labelledby="importance-label" name="importance" [(ngModel)]="draft.importance">
+              @for (level of priorities; track level) { <option [value]="level">{{ level | titlecase }}</option> }
+            </select>
+          </label>
+          @if (formError()) { <p class="error" role="alert">{{ formError() }}</p> }
+          <div class="form-actions">
+            <button z-button type="submit" zType="default" [disabled]="busy()">{{ editId() ? 'Save changes' : 'Add task' }}</button>
+            @if (editId()) { <button z-button type="button" zType="outline" (click)="cancelEdit()" [disabled]="busy()">Cancel</button> }
+          </div>
+        </form>
+      </aside>
+    </div>
+
+  }
+</main>
