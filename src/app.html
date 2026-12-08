@@ -57,6 +57,7 @@
                     @if (task.status === 'OPEN') {
                       <button z-button type="button" zType="outline" (click)="complete(task)" [disabled]="busy()">Mark done</button>
                     }
+                    <button z-button type="button" zType="outline" (click)="edit(task, taskTitle)" [disabled]="busy()">Edit</button>
                   </div>
                 </li>
               }
