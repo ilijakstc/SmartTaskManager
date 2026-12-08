@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.90.1';
 import { byPriority, localDate, taskView, type TaskRow } from './tasks.ts';
-import { HttpError, readObject, taskFields } from './input.ts';
+import { HttpError, manualPriority, readObject, taskFields } from './input.ts';
 
 const allowedOrigin = Deno.env.get('APP_ORIGIN') ?? 'http://127.0.0.1:4200';
 
@@ -41,6 +41,15 @@ Deno.serve(async request => {
     const taskMatch = path.match(/^\/tasks\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i);
     if (request.method === 'GET' && taskMatch) {
       const { data, error } = await client.from('tasks').select().eq('id', taskMatch[1]).maybeSingle();
+      if (error) throw error;
+      if (!data) throw new HttpError(404, 'NOT_FOUND', 'Task not found.');
+      return json(taskView(data, today));
+    }
+    if (request.method === 'PATCH' && taskMatch) {
+      const body = await readObject(request);
+      const id = taskMatch[1];
+      const changes = { manual_priority: manualPriority(body.manualPriority) };
+      const { data, error } = await client.from('tasks').update(changes).eq('id', id).select().maybeSingle();
       if (error) throw error;
       if (!data) throw new HttpError(404, 'NOT_FOUND', 'Task not found.');
       return json(taskView(data, today));

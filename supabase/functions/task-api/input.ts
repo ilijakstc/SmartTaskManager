@@ -55,3 +55,8 @@ export function taskFields(body: Record<string, unknown>) {
   if (!isLevel(importance)) invalid('importance', 'Choose low, medium or high importance.');
   return { title, description, due_date: dueDate, importance };
 }
+
+export function manualPriority(value: unknown): Level | null {
+  if (value !== null && !isLevel(value)) invalid('manualPriority', 'Choose low, medium, high or use suggestion.');
+  return value;
+}

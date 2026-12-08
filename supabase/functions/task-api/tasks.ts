@@ -7,6 +7,7 @@ export interface TaskRow {
   description: string | null;
   due_date: string | null;
   importance: Level;
+  manual_priority: Level | null;
   created_at: string;
   updated_at: string;
 }
@@ -24,6 +25,7 @@ export function localDate(timeZone: string | null, now = new Date()): string {
 }
 
 export function taskView(row: TaskRow, today: string) {
+  const suggestion = suggestPriority(row.importance, row.due_date, today);
   return {
     id: row.id,
     title: row.title,
@@ -32,7 +34,9 @@ export function taskView(row: TaskRow, today: string) {
     importance: row.importance,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    ...suggestPriority(row.importance, row.due_date, today),
+    ...suggestion,
+    manualPriority: row.manual_priority,
+    effectivePriority: row.manual_priority ?? suggestion.suggestedPriority,
   };
 }
 
@@ -41,7 +45,7 @@ type TaskView = ReturnType<typeof taskView>;
 const PRIORITY_RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 };
 
 export function byPriority(a: TaskView, b: TaskView): number {
-  return PRIORITY_RANK[b.suggestedPriority] - PRIORITY_RANK[a.suggestedPriority]
+  return PRIORITY_RANK[b.effectivePriority] - PRIORITY_RANK[a.effectivePriority]
     || b.score - a.score
     || (a.dueDate ?? '9999-12-32').localeCompare(b.dueDate ?? '9999-12-32')
     || a.createdAt.localeCompare(b.createdAt)
