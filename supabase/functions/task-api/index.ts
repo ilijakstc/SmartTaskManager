@@ -71,6 +71,12 @@ Deno.serve(async request => {
       if (!data) throw new HttpError(404, 'NOT_FOUND', 'Task not found.');
       return json(taskView(data, today));
     }
+    if (request.method === 'DELETE' && taskMatch) {
+      const { data, error } = await client.from('tasks').delete().eq('id', taskMatch[1]).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new HttpError(404, 'NOT_FOUND', 'Task not found.');
+      return new Response(null, { status: 204, headers });
+    }
     if (request.method === 'POST' && path === '/tasks') {
       const fields = taskFields(await readObject(request));
       const { data, error } = await client.from('tasks').insert(fields).select().single();

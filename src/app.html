@@ -58,6 +58,7 @@
                       <button z-button type="button" zType="outline" (click)="complete(task)" [disabled]="busy()">Mark done</button>
                     }
                     <button z-button type="button" zType="outline" (click)="edit(task, taskTitle)" [disabled]="busy()">Edit</button>
+                    <button z-button type="button" zType="destructive" (click)="askDelete(task, deleteDialog)" [disabled]="busy()">Delete</button>
                   </div>
                 </li>
               }
@@ -86,5 +87,14 @@
       </aside>
     </div>
 
+    <dialog #deleteDialog aria-labelledby="delete-heading" (close)="deleteTarget.set(null)">
+      <h2 id="delete-heading">Delete task?</h2>
+      <p>“{{ deleteTarget()?.title }}” will be permanently deleted.</p>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <div class="form-actions">
+        <button z-button type="button" zType="outline" autofocus (click)="deleteDialog.close()" [disabled]="busy()">Cancel</button>
+        <button z-button type="button" zType="destructive" (click)="confirmDelete(deleteDialog)" [disabled]="busy()">Delete task</button>
+      </div>
+    </dialog>
   }
 </main>
