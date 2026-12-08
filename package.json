@@ -1,0 +1,42 @@
+{
+  "name": "smart-task-manager",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "backend:start": "node scripts/start-local.mjs",
+    "backend:stop": "supabase stop",
+    "start": "node scripts/configure-local.mjs && ng serve --host 127.0.0.1",
+    "build": "ng build",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
+    "test:integration": "node scripts/configure-local.mjs && node --test tests/local/task-api.test.mjs",
+    "test:browser": "node scripts/configure-local.mjs && node --test tests/local/browser.test.mjs"
+  },
+  "dependencies": {
+    "@angular/common": "21.2.27",
+    "@angular/compiler": "21.2.27",
+    "@angular/core": "21.2.27",
+    "@angular/forms": "21.2.27",
+    "@angular/platform-browser": "21.2.27",
+    "@ng-icons/core": "^33.4.0",
+    "@ng-icons/lucide": "^33.4.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "rxjs": "~7.8.0",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "21.2.27",
+    "@angular/cli": "21.2.27",
+    "@angular/compiler-cli": "21.2.27",
+    "playwright-core": "1.65.2",
+    "supabase": "^2.75.0",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  },
+  "type": "module"
+}
