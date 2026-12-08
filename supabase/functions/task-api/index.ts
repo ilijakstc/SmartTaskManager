@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.90.1';
+import { localDate, taskView } from './tasks.ts';
 import { HttpError, readObject, taskFields } from './input.ts';
 
 const allowedOrigin = Deno.env.get('APP_ORIGIN') ?? 'http://127.0.0.1:4200';
@@ -22,18 +23,19 @@ Deno.serve(async request => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    const today = localDate(request.headers.get('X-Time-Zone'));
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/(?:functions\/v1\/)?task-api(?=\/|$)/, '');
     if (request.method === 'GET' && path === '/tasks') {
       const { data, error } = await client.from('tasks').select('*').order('created_at');
       if (error) throw error;
-      return json({ items: data.map(row => ({ ...row, dueDate: row.due_date })) });
+      return json({ items: data.map(row => taskView(row, today)) });
     }
     if (request.method === 'POST' && path === '/tasks') {
       const fields = taskFields(await readObject(request));
       const { data, error } = await client.from('tasks').insert(fields).select().single();
       if (error) throw error;
-      return json(data, 201);
+      return json(taskView(data, today), 201);
     }
     throw new HttpError(404, 'NOT_FOUND', 'This operation was not found.');
   } catch (error) {

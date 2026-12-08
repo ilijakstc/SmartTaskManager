@@ -2,9 +2,16 @@ export const levels = ['LOW', 'MEDIUM', 'HIGH'] as const;
 export type Level = typeof levels[number];
 
 export class HttpError extends Error {
-  constructor(public status: number, public code: string, message: string, public field?: string) {
+  constructor(status: number, code: string, message: string, field?: string) {
     super(message);
+    this.status = status;
+    this.code = code;
+    this.field = field;
   }
+
+  readonly status: number;
+  readonly code: string;
+  readonly field?: string;
 }
 
 export function isLevel(value: unknown): value is Level {

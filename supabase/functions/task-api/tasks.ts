@@ -1,0 +1,37 @@
+import { HttpError, type Level } from './input.ts';
+import { suggestPriority } from './priority.ts';
+
+export interface TaskRow {
+  id: string;
+  title: string;
+  description: string | null;
+  due_date: string | null;
+  importance: Level;
+  created_at: string;
+  updated_at: string;
+}
+
+export function localDate(timeZone: string | null, now = new Date()): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone: timeZone ?? 'UTC', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(now);
+    const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)!.value;
+    return `${part('year')}-${part('month')}-${part('day')}`;
+  } catch {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Enter a valid time zone.', 'X-Time-Zone');
+  }
+}
+
+export function taskView(row: TaskRow, today: string) {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    dueDate: row.due_date,
+    importance: row.importance,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    ...suggestPriority(row.importance, row.due_date, today),
+  };
+}

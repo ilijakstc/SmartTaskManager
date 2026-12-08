@@ -34,9 +34,16 @@
               @for (task of tasks(); track task.id) {
                 <li class="panel task">
                   <div class="task-heading">
+                    <div class="badges">
+                      <z-badge class="priority" [attr.data-level]="task.effectivePriority">{{ task.suggestedPriority | titlecase }}</z-badge>
+                      @if (task.manualPriority) { <span class="muted">Set manually</span> }
+                      @if (task.status === 'DONE') { <span class="muted">Done</span> }
+                      @if (task.overdue && task.status === 'OPEN') { <span class="overdue">Overdue</span> }
+                    </div>
                     <h2>{{ task.title }}</h2>
                   </div>
                   @if (task.description) { <p class="description">{{ task.description }}</p> }
+                  <p class="explanation">Suggested {{ task.explanation }}</p>
                   <div class="task-dates">
                     @if (task.dueDate) { <span>Due <time [attr.datetime]="task.dueDate">{{ (task.dueDate + 'T00:00:00Z') | date:'MMM d, y':'UTC' }}</time></span> }
                     @if (task.completedAt) { <span>Completed {{ task.completedAt | date:'MMM d, y' }}</span> }
