@@ -54,7 +54,7 @@ Deno.serve(async request => {
     const completionMatch = path.match(/^\/tasks\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/(complete|reopen)$/i);
     if (request.method === 'POST' && completionMatch) {
       const [, id, action] = completionMatch;
-      const isComplete = action === 'complete';
+      const isComplete = action.toLowerCase() === 'complete';
       // Predicate keeps retried completions from replacing the original timestamp.
       const update = client.from('tasks').update({ completed_at: isComplete ? new Date().toISOString() : null })
         .eq('id', id);

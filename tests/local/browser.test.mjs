@@ -43,6 +43,9 @@ test('single-user MVP opens directly and persists edits', { timeout: 120_000 }, 
     await card.getByText('Suggested High – overdue, importance high').waitFor();
     await card.getByLabel('Priority for ' + prefix + ' File TAX return', { exact: true }).selectOption('LOW');
     await card.getByText('Set manually', { exact: true }).waitFor();
+    await page.reload();
+    await card.getByText('Set manually', { exact: true }).waitFor();
+    assert.equal(await card.getByText('Low', { exact: true }).count(), 1);
     await card.getByRole('button', { name: 'Edit', exact: true }).click();
     await title.fill(prefix + ' File TAX forms');
     await page.getByRole('button', { name: 'Save changes', exact: true }).click();
@@ -56,8 +59,11 @@ test('single-user MVP opens directly and persists edits', { timeout: 120_000 }, 
     await page.getByRole('button', { name: 'Undo completion' }).click();
     await edited.waitFor();
 
-    await page.getByRole('searchbox', { name: 'Search titles' }).fill('irrelevant');
+    await page.getByRole('searchbox', { name: 'Search titles' }).fill(prefix + ' absent');
     await page.getByRole('heading', { name: 'No matching tasks' }).waitFor();
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await edited.waitFor();
+    assert.equal(await page.getByRole('searchbox').inputValue(), '');
     await page.getByRole('searchbox', { name: 'Search titles' }).fill('tax');
     await edited.waitFor();
     await page.getByLabel('Priority', { exact: true }).selectOption('HIGH');
@@ -75,7 +81,8 @@ test('single-user MVP opens directly and persists edits', { timeout: 120_000 }, 
     await dialog.getByRole('button', { name: 'Delete task', exact: true }).click();
     await edited.waitFor({ state: 'hidden' });
     await page.reload();
-    await edited.waitFor({ state: 'hidden' });
+    await page.locator('[aria-busy="false"]').waitFor({ state: 'attached' });
+    assert.equal(await edited.count(), 0);
     if (!process.env.MVP_BENCHMARK) return;
     const timing = await measureLargeList(page);
     t.diagnostic(`500 tasks: API p95 ${timing.apiP95.toFixed(0)} ms, browser ${timing.browserMs.toFixed(0)} ms`);

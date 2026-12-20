@@ -47,11 +47,19 @@ type TaskView = ReturnType<typeof taskView>;
 
 const PRIORITY_RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 };
 
+// PostgreSQL retains microseconds while Date.parse stops at milliseconds.
+function compareTimestamps(a: string, b: string): number {
+  const millis = Date.parse(a) - Date.parse(b);
+  if (millis) return millis;
+  const fraction = (value: string) => Number(value.match(/\.(\d+)/)?.[1].padEnd(6, '0') ?? 0);
+  return fraction(a) - fraction(b);
+}
+
 export function byPriority(a: TaskView, b: TaskView): number {
   return PRIORITY_RANK[b.effectivePriority] - PRIORITY_RANK[a.effectivePriority]
     || b.score - a.score
     || (a.dueDate ?? '9999-12-32').localeCompare(b.dueDate ?? '9999-12-32')
-    || a.createdAt.localeCompare(b.createdAt)
+    || compareTimestamps(a.createdAt, b.createdAt)
     || a.id.localeCompare(b.id);
 }
 
@@ -73,7 +81,7 @@ export function selectTasks(rows: TaskRow[], today: string, filters: ReturnType<
   return views.sort((a, b) => {
     if (a.status !== b.status) return a.status === 'OPEN' ? -1 : 1;
     if (a.completedAt && b.completedAt) {
-      return Date.parse(b.completedAt) - Date.parse(a.completedAt) || a.id.localeCompare(b.id);
+      return compareTimestamps(b.completedAt, a.completedAt) || a.id.localeCompare(b.id);
     }
     return byPriority(a, b);
   });
