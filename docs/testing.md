@@ -23,7 +23,9 @@ npm run test:browser
 npm run backend:stop
 ```
 
-**Local results** — 22/22 unit tests passed. Node measured 99.11% lines and 96.00% branches across input.ts, tasks.ts and priority.ts. Priority branch coverage reached 100% (NFR-04 target ≥90%). This excludes routing, Angular and storage. The completion defect below illustrates that gap. The [PR workflow](../.github/workflows/phase3.yml) run the build, HTTP and browser suites on a fresh runner.
+**Local results** — 22/22 unit tests passed. Node measured 99.11% lines and 96.00% branches across input.ts, tasks.ts and priority.ts. Priority branch coverage reached 100% (NFR-04 target ≥90%). This excludes routing, Angular and storage. The completion defect below illustrates that gap.
+
+**[GitHub Actions run 11](https://github.com/ilijakstc/SmartTaskManager/actions/runs/50590999633)** — Build passed, 3/3 HTTP tests and 1/1 Chromium workflow passed. With 500 tasks, API p95 was 24 ms over 20 warm reads and all rows appeared in 499 ms on one refresh. Both fell within the NFR-01 thresholds on CI. The specified development-machine measurement remains open.
 
 ## Systematic AI review
 
