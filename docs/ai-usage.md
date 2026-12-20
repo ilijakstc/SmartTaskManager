@@ -14,3 +14,7 @@ These are AI-assisted implementation and verification records. The group can exp
 The first live run exposed an obsolete setup dependency. With Supabase Auth disabled, the CLI omitted the publishable key from its status output. The browser only needs the loopback function URL, so setup and requests now use that URL directly.
 
 The initial 500-task browser run took 1.29 seconds. Review found each row created three full button components for plain text actions. The repeated actions now share the official Zard variant classes. The editor and dialog still use Zard button components, and the task list uses its badge component.
+
+## Phase 4 – Quality assurance
+
+Codex generated boundary and integration tests and reviewed the task lifecycle against Phase 1. The earlier AI-assisted API test used HIGH for both the override and the recalculated suggestion. Ignoring the override could still pass. The revised test requires MEDIUM before reset and HIGH afterwards, with a separate reload check in Chromium. [Tests and review findings](testing.md)

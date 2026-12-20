@@ -141,3 +141,6 @@ AI assistance was used to:
 3. **Which architecture decision did the group make independently of the AI recommendation?**
    The scope decision itself: only Must-have stories ship in the MVP and accounts follow afterwards. This comes from the group's own Phase 1 MoSCoW prioritization (mvp.md), not from an AI recommendation; the AI-generated architecture had to be corrected to match it.
 
+## Phase 4 – Quality assurance
+
+Codex generated tests and reviewed the single-user MVP. A failing timestamp-order regression confirmed a sorting defect. The review also exposed an ambiguous priority assertion in an earlier AI-generated test. [Tests and review findings](docs/testing.md)
