@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isCalendarDate, patchFields, taskFields } from '../supabase/functions/task-api/input.ts';
+import { isCalendarDate, patchFields, readObject, taskFields } from '../supabase/functions/task-api/input.ts';
 import { selectTasks, taskFilters } from '../supabase/functions/task-api/tasks.ts';
 
 const today = '2026-03-07';
@@ -67,4 +67,31 @@ test('status, manual priority and case-insensitive title search combine', () => 
   assert.equal(select(tasks, 'status=ALL')[0].id, 'tax-open');
   assert.throws(() => select(tasks, 'status=INVALID'), /open, done or all/i);
   assert.throws(() => select(tasks, 'priority=INVALID'), /invalid priority/i);
+});
+
+test('AC-03.1 breaks ties by actual creation time across fractional seconds', () => {
+  const rows = [
+    row('c', { created_at: '2026-03-01T10:00:00.1+00:00' }),
+    row('z', { created_at: '2026-03-01T10:00:00+00:00' }),
+    row('b', { created_at: '2026-03-01T10:00:00.100001+00:00' }),
+  ];
+  assert.deepEqual(select(rows).map(task => task.id), ['z', 'c', 'b']);
+});
+
+test('AC-04.2 keeps a manual override as a deadline approaches', () => {
+  const task = row('exam', { importance: 'HIGH', due_date: '2026-03-11', manual_priority: 'LOW' });
+  const filters = taskFilters(new URLSearchParams('priority=LOW'));
+  const [early] = selectTasks([task], today, filters);
+  const [later] = selectTasks([task], '2026-03-09', filters);
+  assert.equal(early.suggestedPriority, 'MEDIUM');
+  assert.equal(later.suggestedPriority, 'HIGH');
+  assert.equal(later.effectivePriority, 'LOW');
+  assert.equal(later.explanation, 'High – due in 2 days, importance high');
+});
+
+test('NFR-03 rejects malformed JSON and non-object payloads with a client error', async () => {
+  for (const body of ['{', 'null', '[]', '"title"']) {
+    const request = new Request('http://localhost/tasks', { method: 'POST', body });
+    await assert.rejects(readObject(request), { status: 400, code: 'VALIDATION_ERROR' });
+  }
 });
