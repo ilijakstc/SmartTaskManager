@@ -82,4 +82,4 @@ Success criteria for the project:
 | --------------- | ------------------------------------------------------------------------------------------------------ |
 | requirements.md | User stories, functional and non-functional requirements, prioritization (MoSCoW), acceptance criteria |
 | mvp.md          | MVP scope: included and excluded functionality, demo scenario                                          |
-| ai-usage.md     | How AI was used in requirements engineering, selected prompts, results and critical evaluation         |
+| [AI usage](docs/ai-usage.md) | Prompts, decisions and review findings across Phases 1–4 |
